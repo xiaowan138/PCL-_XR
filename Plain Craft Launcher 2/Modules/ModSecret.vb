@@ -3,9 +3,9 @@
 Friend Module ModSecret
 
     '标注 PCL 的不同分支，仅用于替换标记
-    Public Const VersionBranchMain As String = "OpenSource"
+    Public Const VersionBranchMain As String = "XRTransitMod"
     '在开源版的注册表与常规版的注册表隔离，以防数据冲突
-    Public Const RegFolder As String = "PCLDebug"
+    Public Const RegFolder As String = "PCLXRTransit"
     '用于微软登录的 ClientId
     Public OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), "")
     'CurseForge API Key
@@ -152,6 +152,28 @@ Friend Module ModSecret
     Public Sub UpdateRestart(TriggerRestartAndByEnd As Boolean)
     End Sub
     Public Sub UpdateReplace(ProcessId As Integer, OldFileName As String, NewFileName As String, TriggerRestart As Boolean)
+        Try
+            Try
+                Process.GetProcessById(ProcessId).WaitForExit(30000)
+            Catch ex As ArgumentException
+                '原进程已经退出。
+            End Try
+            Dim LastError As Exception = Nothing
+            For Retry = 1 To 10
+                Try
+                    File.Copy(NewFileName, OldFileName, True)
+                    LastError = Nothing
+                    Exit For
+                Catch ex As Exception
+                    LastError = ex
+                    Thread.Sleep(500)
+                End Try
+            Next
+            If LastError IsNot Nothing Then Throw LastError
+            If TriggerRestart Then Process.Start(New ProcessStartInfo(OldFileName) With {.UseShellExecute = True, .WorkingDirectory = Path.GetDirectoryName(OldFileName)})
+        Catch ex As Exception
+            MsgBox("更新启动器失败：" & ex.Message, MsgBoxStyle.Critical, "XR 启动器更新")
+        End Try
     End Sub
 
     ''' <summary>

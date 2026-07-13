@@ -624,9 +624,9 @@ Finish:
         End If
         '实际的启动
         If BtnLaunch.Text = "启动游戏" Then
-            McLaunchStart()
+            XrPrepareAndLaunch()
         ElseIf BtnLaunch.Text = "下载游戏" Then
-            FrmMain.PageChange(FormMain.PageType.Download, FormMain.PageSubType.DownloadInstall)
+            XrInstallGame()
         End If
     End Sub
     Private BtnLaunchState As Integer = 0

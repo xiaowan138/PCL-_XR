@@ -257,6 +257,7 @@
     <Compile Include="Modules\ModDevelop.vb" />
     <Compile Include="Modules\Minecraft\ModWatcher.vb" />
     <Compile Include="Modules\ModSecret.vb" />
+    <Compile Include="Modules\ModXRTransit.vb" />
     <Compile Include="Pages\PageDownload\Resource\PageResource.xaml.vb">
       <DependentUpon>PageResource.xaml</DependentUpon>
     </Compile>
@@ -907,11 +908,12 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\Heads\EasyTier.png" />
+    <Resource Include="Images\XR\Background.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\lwjgl-unsafe-agent.jar" />
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(MSBuildToolsVersion)' != '4.0'">
     <ProjectReference Include="..\MeloongCore\Shared\MeloongCore.csproj">
       <Project>{d22bbf3c-2177-0208-4e29-8466aa41ac6f}</Project>
       <Name>MeloongCore</Name>
@@ -925,6 +927,17 @@
       <Name>PCLCS</Name>
       <Private>True</Private>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildToolsVersion)' == '4.0'">
+    <Reference Include="netstandard">
+      <HintPath>$(USERPROFILE)\.nuget\packages\microsoft.netframework.referenceassemblies.net48\1.0.3\build\.NETFramework\v4.8\Facades\netstandard.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ValueTuple">
+      <HintPath>$(USERPROFILE)\.nuget\packages\microsoft.netframework.referenceassemblies.net48\1.0.3\build\.NETFramework\v4.8\Facades\System.ValueTuple.dll</HintPath>
+    </Reference>
+    <Reference Include="MeloongCore"><HintPath>..\MeloongCore\Shared\bin\MeloongCore.dll</HintPath></Reference>
+    <Reference Include="MeloongCore.Wpf"><HintPath>..\MeloongCore\Wpf\bin\MeloongCore.Wpf.dll</HintPath></Reference>
+    <Reference Include="PCLCS"><HintPath>..\PCLCS\bin\PCLCS.dll</HintPath></Reference>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\PCLCS\bin\PCLCS.dll">

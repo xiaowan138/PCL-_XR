@@ -120,12 +120,10 @@ Public Class PageSetupUI
             '加载
             If Not Pic.Any() Then
                 If Refresh Then
-                    If FrmMain.ImgBack.Visibility = Visibility.Collapsed Then
-                        If IsHint Then Hint("未检测到可用背景图片！", HintType.Red)
-                    Else
-                        FrmMain.ImgBack.Visibility = Visibility.Collapsed
-                        If IsHint Then Hint("背景图片已清除！", HintType.Green)
-                    End If
+                    FrmMain.ImgBack.Background = New ImageBrush(New Imaging.BitmapImage(New Uri("pack://application:,,,/Images/XR/Background.png"))) With {.Stretch = Stretch.UniformToFill}
+                    FrmMain.ImgBack.Visibility = Visibility.Visible
+                    FrmMain.UpdateBackgroundAndTitleBar()
+                    If IsHint Then Hint("已恢复 XR 默认背景！", HintType.Green)
                 End If
                 If Not IsNothing(FrmSetupUI) Then FrmSetupUI.BackgroundRefreshUI(False, 0)
             Else

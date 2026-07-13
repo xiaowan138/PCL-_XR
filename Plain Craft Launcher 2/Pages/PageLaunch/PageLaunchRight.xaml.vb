@@ -6,10 +6,24 @@ Public Class PageLaunchRight
     Private Sub Init() Handles Me.Loaded
         PanBack.ScrollToHome()
         PanLog.Visibility = ModeDebug.ToVisibility
+        XrCheckLauncherUpdate()
         '快照版提示
         PanHint.Visibility =
             (BuildType <> BuildTypes.Release AndAlso VersionBranchMain = "Official" AndAlso
              CurrentRank < DonationRank.Rank23 AndAlso Not Settings.Get(Of Boolean)("HintSnapshot")).ToVisibility
+    End Sub
+
+    Public Sub SetXRStatus(Text As String, Percent As Integer)
+        LabXRStatus.Text = Text
+        ProgressXR.Value = Math.Max(0, Math.Min(100, Percent))
+    End Sub
+
+    Private Sub BtnXRSync_Click() Handles BtnXRSync.Click
+        XrSyncOnly(False)
+    End Sub
+
+    Private Sub BtnXRPacks_Click() Handles BtnXRPacks.Click
+        XrSyncOnly(True)
     End Sub
 
 #Region "主页"
