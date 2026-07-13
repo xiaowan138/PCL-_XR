@@ -244,6 +244,9 @@
     <Compile Include="Controls\MyMsg\MyMsgSelect.xaml.vb">
       <DependentUpon>MyMsgSelect.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Controls\MyMsg\MyMsgResourcePacks.xaml.vb">
+      <DependentUpon>MyMsgResourcePacks.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Controls\MyScrollBar.vb" />
     <Compile Include="Controls\MyScrollViewer.vb" />
     <Compile Include="Controls\MySearchBox.xaml.vb">
@@ -431,6 +434,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Controls\MyMsg\MyMsgSelect.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\MyMsg\MyMsgResourcePacks.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -7,7 +7,7 @@ Public Module ModXRTransit
     Public Const XrFabricVersion As String = "0.18.4"
     Public Const XrManifestUrl As String = "https://xr875.scrbrbbs.com/api/v1/manifest.json"
     Public Const XrWebsiteUrl As String = "https://mc.scrbrbbs.com/"
-    Public Const XrLauncherVersionCode As Integer = 407
+    Public Const XrLauncherVersionCode As Integer = 408
 
     Private XrBusy As Boolean = False
     Private XrUpdateChecked As Boolean = False
@@ -168,15 +168,8 @@ Public Module ModXRTransit
     Private Function XrSelectResourcePacks(Available As List(Of ResourcePackOption), Previous As List(Of String), FirstSelection As Boolean) As List(Of String)
         Return RunInUiWait(
         Function() As List(Of String)
-            Dim Selected As New List(Of String)
-            For Each Pack In Available
-                Dim WasSelected = Previous.Any(Function(Name) Name.Equals(Pack.Name, StringComparison.OrdinalIgnoreCase))
-                Dim Answer = MyMsgBox(
-                    Pack.ToString() & vbCrLf & If(WasSelected, "上次状态：已安装", "上次状态：未安装"),
-                    "选择 XR 资源包", "安装", "不安装", "取消全部")
-                If Answer = 3 OrElse Answer = 0 Then Throw New OperationCanceledException("已取消资源包选择")
-                If Answer = 1 Then Selected.Add(Pack.Name)
-            Next
+            Dim Selected = MyMsgBoxResourcePacks(Available, Previous)
+            If Selected Is Nothing Then Throw New OperationCanceledException("已取消资源包选择")
             Return Selected
         End Function)
     End Function

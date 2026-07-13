@@ -1,8 +1,8 @@
 {
-  "version": "1.0.1",
-  "version_code": 407,
+  "version": "1.0.2",
+  "version_code": 408,
   "download_url": "https://raw.githubusercontent.com/xiaowan138/PCL-_XR/main/XR-Release/PCL2_XR%E6%98%9F%E6%9E%A2%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A.exe",
-  "hash": "sha256:009ecd2238610f13eaae708a14067f199af4dd45315a437b6ca3818615df0c59",
-  "size": 8555520,
-  "changelog": "启动即自动安装与同步，固定使用 EXE 同目录 .minecraft-XR，并隐藏下载界面"
+  "hash": "sha256:f1fc012df51620dab395993fdf03250cc87a62c9b49c5ea5820186930b3ff667",
+  "size": 8565248,
+  "changelog": "资源包改为 PCL 风格多选列表，支持全选、全不选和恢复上次选择"
 }

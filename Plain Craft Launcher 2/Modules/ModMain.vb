@@ -213,6 +213,7 @@ EndHint:
         [Select]
         Input
         Login
+        ResourcePacks
     End Enum
 
     ''' <summary>
@@ -323,6 +324,32 @@ EndHint:
         Return Converter.Result
     End Function
 
+    ''' <summary>显示资源包多选弹窗；取消时返回 Nothing。</summary>
+    Public Function MyMsgBoxResourcePacks(Available As IEnumerable(Of PCLCS.XR.ResourcePackOption), Previous As IEnumerable(Of String)) As List(Of String)
+        Dim Data As New ResourcePackSelectionDialogData With {
+            .Available = Available.ToList(),
+            .Previous = New HashSet(Of String)(Previous, StringComparer.OrdinalIgnoreCase)
+        }
+        Dim Converter As New MyMsgBoxConverter With {
+            .Type = MyMsgBoxType.ResourcePacks,
+            .Title = "选择 XR 资源包",
+            .Button1 = "应用选择",
+            .Button2 = "取消",
+            .Content = Data,
+            .ForceWait = True
+        }
+        WaitingMyMsgBox.Enqueue(Converter)
+        Try
+            If FrmMain IsNot Nothing Then FrmMain.DragStop()
+            If RunInUi() Then MyMsgBoxTick()
+            ComponentDispatcher.PushModal()
+            Dispatcher.PushFrame(Converter.WaitFrame)
+        Finally
+            ComponentDispatcher.PopModal()
+        End Try
+        Return TryCast(Converter.Result, List(Of String))
+    End Function
+
     ''' <summary>
     ''' 等待显示的弹窗。
     ''' </summary>
@@ -346,6 +373,8 @@ EndHint:
                         FrmMain.PanMsg.Children.Add(New MyMsgText(TargetMsgBox))
                     Case MyMsgBoxType.Login
                         FrmMain.PanMsg.Children.Add(New MyMsgLogin(TargetMsgBox))
+                    Case MyMsgBoxType.ResourcePacks
+                        FrmMain.PanMsg.Children.Add(New MyMsgResourcePacks(TargetMsgBox))
                 End Select
             Else
                 '没有弹窗，没有等待的弹窗
