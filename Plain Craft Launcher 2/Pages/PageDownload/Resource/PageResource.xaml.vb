@@ -78,6 +78,7 @@ Public Class PageResource
 
     Private Sub PageResource_Loaded(sender As Object, e As EventArgs) Handles Me.Loaded
         Static IsFirstLoaded As Boolean = False
+        ApplyXrFixedFilter()
         '不知道从 Initialized 改成 Loaded 会不会有问题，但用 Initialized 会导致初始的筛选器修改被覆盖回默认值
         If TargetInstance IsNot Nothing Then
             '设置目标
@@ -232,12 +233,29 @@ Public Class PageResource
     '重置按钮
     Private Sub ResetFilter() Handles BtnSearchReset.Click
         TextSearchName.Text = ""
-        TextSearchVersion.Text = "全部 (也可自行输入)"
-        TextSearchVersion.SelectedIndex = 0
         ComboSearchSource.SelectedIndex = 0
         ComboSearchTag.SelectedIndex = 0
-        ComboSearchLoader.SelectedIndex = 0
+        ApplyXrFixedFilter()
         Loader.LastFinishedTime = 0 '要求强制重新开始
+    End Sub
+
+    ''' <summary>XR 下载中心只展示适用于整合包固定版本的内容。</summary>
+    Private Sub ApplyXrFixedFilter()
+        TextSearchVersion.Text = XrMinecraftVersion
+        TextSearchVersion.IsEnabled = False
+        TextSearchVersion.ToolTip = $"XR 整合包固定使用 Minecraft {XrMinecraftVersion}"
+        If PageType = ResourceTypes.Mod Then
+            For Each Item As MyComboBoxItem In ComboSearchLoader.Items
+                If Item.Content.ToString = "Fabric" Then
+                    ComboSearchLoader.SelectedItem = Item
+                    Exit For
+                End If
+            Next
+            ComboSearchLoader.Visibility = Visibility.Visible
+            ComboSearchLoader.IsEnabled = False
+            ComboSearchLoader.ToolTip = $"XR 整合包固定使用 Fabric {XrFabricVersion}"
+            Grid.SetColumnSpan(TextSearchVersion, 1)
+        End If
     End Sub
 
     '版本选择

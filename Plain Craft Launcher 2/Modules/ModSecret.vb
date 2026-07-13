@@ -6,18 +6,8 @@ Friend Module ModSecret
     Public Const VersionBranchMain As String = "XRTransitMod"
     '在开源版的注册表与常规版的注册表隔离，以防数据冲突
     Public Const RegFolder As String = "PCLXRTransit"
-    '用于微软登录的 ClientId
-    Public OAuthClientId As String = LoadOAuthClientId()
-    Private Function LoadOAuthClientId() As String
-        Dim FromEnvironment = Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID")
-        If Not String.IsNullOrWhiteSpace(FromEnvironment) Then Return FromEnvironment.Trim()
-        Try
-            Dim ConfigFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "PCL", "MicrosoftClientId.txt")
-            If File.Exists(ConfigFile) Then Return File.ReadAllText(ConfigFile, Encoding.UTF8).Trim()
-        Catch
-        End Try
-        Return ""
-    End Function
+    '用于微软登录的公共 ClientId。OAuth Client ID 不是客户端密码，可安全内置在桌面应用中。
+    Public Const OAuthClientId As String = "639a656e-4dd3-437a-96a7-be29ca4ba657"
     'CurseForge API Key
     Public CurseForgeAPIKey As String = If(Environment.GetEnvironmentVariable("PCL_CURSEFORGE_API_KEY"), "")
     '用于匿名数据收集的腾讯云日志服务上报 URL，形如 https://{region}.cls.tencentcs.com/track?topic_id={topic_id}

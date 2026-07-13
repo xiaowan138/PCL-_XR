@@ -153,7 +153,7 @@ Public Class Settings
         New Setting("UiMusicStart", False),
         New Setting("UiMusicRandom", True),
         New Setting("UiMusicAuto", True),
-        New Setting("UiHiddenPageDownload", True, OnChanged:=AddressOf PageSetupUI.HiddenRefresh),
+        New Setting("UiHiddenPageDownload", False, OnChanged:=AddressOf PageSetupUI.HiddenRefresh),
         New Setting("UiHiddenPageLink", False, OnChanged:=AddressOf PageSetupUI.HiddenRefresh),
         New Setting("UiHiddenPageSetup", False, OnChanged:=AddressOf PageSetupUI.HiddenRefresh),
         New Setting("UiHiddenPageOther", False, OnChanged:=AddressOf PageSetupUI.HiddenRefresh),

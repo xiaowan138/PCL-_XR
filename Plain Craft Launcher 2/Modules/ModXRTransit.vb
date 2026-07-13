@@ -7,7 +7,7 @@ Public Module ModXRTransit
     Public Const XrFabricVersion As String = "0.18.4"
     Public Const XrManifestUrl As String = "https://xr875.scrbrbbs.com/api/v1/manifest.json"
     Public Const XrWebsiteUrl As String = "https://mc.scrbrbbs.com/"
-    Public Const XrLauncherVersionCode As Integer = 409
+    Public Const XrLauncherVersionCode As Integer = 410
 
     Private XrBusy As Boolean = False
     Private XrUpdateChecked As Boolean = False
@@ -20,7 +20,7 @@ Public Module ModXRTransit
         DirectoryUtils.Create(Folder)
         McFolderSelected = Folder
         Settings.Set("LaunchFolderSelect", Folder.Replace(Paths.Base, "$"))
-        Settings.Set("UiHiddenPageDownload", True)
+        Settings.Set("UiHiddenPageDownload", False)
         Settings.Set("LaunchArgumentIndieV2", 0)
     End Sub
 

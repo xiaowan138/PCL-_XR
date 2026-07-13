@@ -6,7 +6,7 @@ Public Class PageDownloadLeft
     ''' <summary>
     ''' 当前页面的编号。
     ''' </summary>
-    Public PageID As FormMain.PageSubType = FormMain.PageSubType.DownloadInstall
+    Public PageID As FormMain.PageSubType = FormMain.PageSubType.DownloadMod
 
     ''' <summary>
     ''' 勾选事件改变页面。

@@ -872,13 +872,6 @@ LoginFinish:
     Private Function MsLoginStep1New(Data As LoaderTask(Of McLoginMs, McLoginResult)) As (OAuthAccessToken As String, OAuthRefreshToken As String)
         '参考：https://learn.microsoft.com/zh-cn/entra/identity-platform/v2-oauth2-device-code
 
-        If String.IsNullOrWhiteSpace(OAuthClientId) Then
-            Throw New Exception("$PCL 开源源码不包含官方成品版的 Microsoft OAuth Client ID。" & vbCrLf &
-                                "请将你自己已获 Microsoft/Xbox 审核通过的公共客户端 ID 写入：" & vbCrLf &
-                                Paths.Base & "PCL\MicrosoftClientId.txt" & vbCrLf & vbCrLf &
-                                "仅创建 Azure 应用但尚未获 Minecraft API 权限时，仍可能在后续步骤返回 HTTP 403。")
-        End If
-
         '初始请求
 Retry:
         McLaunchLog("开始微软登录步骤 1/6（原始登录）")

@@ -1,8 +1,8 @@
 {
-  "version": "1.0.3",
-  "version_code": 409,
+  "version": "1.0.4",
+  "version_code": 410,
   "download_url": "https://raw.githubusercontent.com/xiaowan138/PCL-_XR/main/XR-Release/PCL2_XR%E6%98%9F%E6%9E%A2%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A.exe",
-  "hash": "sha256:14e9e8e7508d2687b3f7ac76347258cf08952efca792ac081a4f4e202c99b731",
-  "size": 8565248,
-  "changelog": "保留 PCL2 原生微软登录流程，移除“更多”页面入口；资源包使用多选列表"
+  "hash": "sha256:e77d65c4f05a5925eb7e38bb946cb2355521b33a7e1eb5c8edc75a3964df4b22",
+  "size": 8564736,
+  "changelog": "内置微软登录客户端 ID；恢复受限下载中心，仅开放 1.20.1 Fabric Mod、材质/资源包和光影包"
 }

@@ -1310,10 +1310,12 @@ Public Class FormMain
     ''' 切换页面，并引起对应选择 UI 的改变。
     ''' </summary>
     Public Sub PageChange(Stack As PageStackData, Optional SubType As PageSubType = PageSubType.Default)
-        If Stack.Page = PageType.Download OrElse Stack.Page = PageType.DownloadManager Then
-            Hint("XR 修改版会自动安装和同步，无需进入下载页面。", HintType.Blue)
-            If PageCurrent.Page <> PageType.Launch Then PageChange(PageType.Launch)
-            Return
+        If Stack.Page = PageType.Download AndAlso
+           SubType <> PageSubType.DownloadMod AndAlso
+           SubType <> PageSubType.DownloadResourcePack AndAlso
+           SubType <> PageSubType.DownloadShader Then
+            'XR 定制版只开放 Mod、材质包/资源包和光影包下载。
+            SubType = PageSubType.DownloadMod
         End If
         If PageNameGet(Stack) = "" Then
             '切换到主页面
