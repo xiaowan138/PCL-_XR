@@ -7,7 +7,7 @@ Public Module ModXRTransit
     Public Const XrFabricVersion As String = "0.18.4"
     Public Const XrManifestUrl As String = "https://xr875.scrbrbbs.com/api/v1/manifest.json"
     Public Const XrWebsiteUrl As String = "https://mc.scrbrbbs.com/"
-    Public Const XrLauncherVersionCode As Integer = 408
+    Public Const XrLauncherVersionCode As Integer = 409
 
     Private XrBusy As Boolean = False
     Private XrUpdateChecked As Boolean = False

@@ -9,7 +9,7 @@
 发布新版时：
 
 1. 在 GitHub 创建 `v*` 标签，工作流会生成并上传 `PCL2_XR-Starhub-Transit.exe`；也可以直接替换仓库 `XR-Release/` 中的 EXE。
-2. 将 `version_code` 增大（必须大于启动器当前代码 408）。
+2. 将 `version_code` 增大（必须大于启动器当前代码 409）。
 3. 更新 `version`、`hash`、`size` 和 `changelog`，再上传 JSON。
 4. `download_url` 可以继续使用 GitHub Release，也可换成其他直链。
 

@@ -1,8 +1,8 @@
 {
-  "version": "1.0.2",
-  "version_code": 408,
+  "version": "1.0.3",
+  "version_code": 409,
   "download_url": "https://raw.githubusercontent.com/xiaowan138/PCL-_XR/main/XR-Release/PCL2_XR%E6%98%9F%E6%9E%A2%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A.exe",
-  "hash": "sha256:f1fc012df51620dab395993fdf03250cc87a62c9b49c5ea5820186930b3ff667",
+  "hash": "sha256:14e9e8e7508d2687b3f7ac76347258cf08952efca792ac081a4f4e202c99b731",
   "size": 8565248,
-  "changelog": "资源包改为 PCL 风格多选列表，支持全选、全不选和恢复上次选择"
+  "changelog": "保留 PCL2 原生微软登录流程，移除“更多”页面入口；资源包使用多选列表"
 }
