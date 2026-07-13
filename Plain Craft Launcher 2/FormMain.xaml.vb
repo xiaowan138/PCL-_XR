@@ -1310,6 +1310,11 @@ Public Class FormMain
     ''' 切换页面，并引起对应选择 UI 的改变。
     ''' </summary>
     Public Sub PageChange(Stack As PageStackData, Optional SubType As PageSubType = PageSubType.Default)
+        If Stack.Page = PageType.Download OrElse Stack.Page = PageType.DownloadManager Then
+            Hint("XR 修改版会自动安装和同步，无需进入下载页面。", HintType.Blue)
+            If PageCurrent.Page <> PageType.Launch Then PageChange(PageType.Launch)
+            Return
+        End If
         If PageNameGet(Stack) = "" Then
             '切换到主页面
             PageChangeExit()
@@ -1608,7 +1613,7 @@ Public Class FormMain
         PageChange(PageType.DownloadManager)
     End Sub
     Private Function BtnExtraDownload_ShowCheck() As Boolean
-        Return HasDownloadingTask() AndAlso Not PageCurrent = PageType.DownloadManager
+        Return False 'XR 修改版不提供下载管理页面，安装进度统一显示在启动页。
     End Function
 
     '投降

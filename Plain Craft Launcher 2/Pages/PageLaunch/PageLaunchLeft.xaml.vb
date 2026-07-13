@@ -84,6 +84,7 @@ Public Class PageLaunchLeft
                 RefreshButtonsUI()
                 RefreshPage(False, False) '有可能选择的版本变化了，需要重新刷新
                 If McLoginAble() = "" Then McLoginLoader.Start() '自动登录
+                XrAutoBootstrap() '打开启动器后自动安装游戏并同步 XR 文件
                 '用于自动化测试生成的程序是否可以正常运行
                 If Environment.CommandLine.Contains("--test") Then
                     RunInThread(

@@ -7,9 +7,37 @@ Public Module ModXRTransit
     Public Const XrFabricVersion As String = "0.18.4"
     Public Const XrManifestUrl As String = "https://xr875.scrbrbbs.com/api/v1/manifest.json"
     Public Const XrWebsiteUrl As String = "https://mc.scrbrbbs.com/"
+    Public Const XrLauncherVersionCode As Integer = 407
 
     Private XrBusy As Boolean = False
     Private XrUpdateChecked As Boolean = False
+    Private XrBootstrapStarted As Boolean = False
+    Private XrInstallInProgress As Boolean = False
+
+    ''' <summary>将游戏目录固定为启动器旁边的 .minecraft-XR。</summary>
+    Public Sub XrConfigureLocalGameFolder()
+        Dim Folder = PathUtils.AddSlashSuffix(Paths.Base & ".minecraft-XR")
+        DirectoryUtils.Create(Folder)
+        McFolderSelected = Folder
+        Settings.Set("LaunchFolderSelect", Folder.Replace(Paths.Base, "$"))
+        Settings.Set("UiHiddenPageDownload", True)
+        Settings.Set("LaunchArgumentIndieV2", 0)
+    End Sub
+
+    ''' <summary>启动器打开后自动安装游戏并同步 XR 文件。</summary>
+    Public Sub XrAutoBootstrap()
+        If XrBootstrapStarted OrElse Environment.CommandLine.Contains("--test") Then Return
+        XrBootstrapStarted = True
+        XrConfigureLocalGameFolder()
+        Dim Instance = XrGetInstalledInstance()
+        If Instance Is Nothing Then
+            XrInstallGame()
+        Else
+            McInstanceSelected = Instance
+            Settings.Set("VersionArgumentIndieV2", False, Instance:=Instance)
+            XrRunSync(Instance, True, False)
+        End If
+    End Sub
 
     Public Sub XrCheckLauncherUpdate()
         If XrUpdateChecked OrElse Environment.CommandLine.Contains("--test") Then Return
@@ -19,7 +47,7 @@ Public Module ModXRTransit
             Try
                 Dim Json = JObject.Parse(NetRequestByLoader({"https://xr875.scrbrbbs.com/api/v1/launcher.json"}, 20000, True))
                 Dim RemoteCode = Json.Value(Of Integer)("version_code")
-                If RemoteCode <= VersionCode Then Return
+                If RemoteCode <= XrLauncherVersionCode Then Return
                 Dim RemoteVersion = If(Json.Value(Of String)("version"), RemoteCode.ToString())
                 Dim DownloadUrl = Json.Value(Of String)("download_url")
                 Dim Hash = If(Json.Value(Of String)("hash"), Json.Value(Of String)("sha256"))
@@ -62,7 +90,7 @@ Public Module ModXRTransit
             Return
         End If
         McInstanceSelected = Instance
-        Settings.Set("VersionArgumentIndieV2", True, Instance:=Instance)
+        Settings.Set("VersionArgumentIndieV2", False, Instance:=Instance)
 
         Dim Choice = MyMsgBox(
             "启动前请选择本次资源包处理方式。模组会始终自动校验并增量同步。" & vbCrLf &
@@ -163,24 +191,63 @@ Public Module ModXRTransit
     End Function
 
     Public Sub XrInstallGame()
-        If String.IsNullOrWhiteSpace(McFolderSelected) OrElse Not DirectoryUtils.Exists(McFolderSelected) Then
-            MyMsgBox("请先在 PCL 的版本/游戏文件夹页面选择游戏安装位置，然后再次点击启动。", "选择安装位置")
-            FrmMain.PageChange(FormMain.PageType.InstanceSelect)
-            Return
-        End If
+        If XrInstallInProgress Then Return
+        XrConfigureLocalGameFolder()
         Dim Request As New McInstallRequest With {
             .NewInstanceName = XrInstanceName,
             .VersionFolder = $"{McFolderSelected}versions\{XrInstanceName}\",
             .MinecraftName = XrMinecraftVersion,
             .FabricVersion = XrFabricVersion
         }
-        Settings.Set("LaunchArgumentIndieV2", 4)
-        If McInstall(Request) Then
-            MyMsgBox("已开始自动下载 Minecraft 1.20.1 与 Fabric Loader 0.18.4。" & vbCrLf &
-                     "下载完成后回到启动页再次点击【启动游戏】，启动器会继续同步模组与资源包。",
-                     "XR 游戏安装")
-            FrmMain.PageChange(FormMain.PageType.DownloadManager)
+        Try
+            Dim SubLoaders = McInstallLoader(Request)
+            If SubLoaders Is Nothing Then Return
+            Dim Loader As New LoaderCombo(Of String)(Request.NewInstanceName & " 自动安装", SubLoaders) With {
+                .OnStateChanged = AddressOf XrInstallState
+            }
+            AddHandler Loader.ProgressChanged,
+                Sub(NewProgress As Double, OldProgress As Double)
+                    Dim Percent = CInt(Math.Max(0, Math.Min(100, NewProgress * 100)))
+                    XrSetStatus($"正在自动安装 Minecraft 1.20.1 与 Fabric 0.18.4  {Percent}%", Percent)
+                End Sub
+            XrInstallInProgress = True
+            XrSetStatus("正在准备自动安装 Minecraft 1.20.1……", 0)
+            Loader.Start(Request.VersionFolder)
+        Catch ex As Exception
+            XrInstallInProgress = False
+            Logger.Error(ex, "启动 XR 游戏自动安装失败", LogBehavior.Alert)
+        End Try
+    End Sub
+
+    Private Sub XrInstallState(Loader As LoaderBase)
+        If Loader.State = LoadState.Loading OrElse Loader.State = LoadState.Waiting Then Return
+        McInstallState(Loader)
+        If Loader.State <> LoadState.Finished Then
+            XrInstallInProgress = False
+            XrSetStatus("Minecraft 自动安装失败，请查看日志", 0)
+            Return
         End If
+        XrSetStatus("游戏安装完成，正在自动同步模组与资源包……", 100)
+        RunInNewThread(
+        Sub()
+            Try
+                Thread.Sleep(500)
+                McInstanceListLoader.WaitForExit()
+                Dim Instance = XrGetInstalledInstance()
+                If Instance Is Nothing Then Throw New IOException("安装完成后未能加载 XR 游戏版本")
+                RunInUi(
+                Sub()
+                    XrInstallInProgress = False
+                    McInstanceSelected = Instance
+                    Settings.Set("VersionArgumentIndieV2", False, Instance:=Instance)
+                    If FrmLaunchLeft IsNot Nothing Then FrmLaunchLeft.RefreshButtonsUI()
+                    XrRunSync(Instance, True, False)
+                End Sub)
+            Catch ex As Exception
+                XrInstallInProgress = False
+                Logger.Error(ex, "XR 游戏安装后的自动同步准备失败", LogBehavior.Alert)
+            End Try
+        End Sub, "XR Install Finish", ThreadPriority.Normal)
     End Sub
 
 End Module

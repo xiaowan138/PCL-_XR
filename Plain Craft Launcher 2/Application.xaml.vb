@@ -66,6 +66,8 @@ Public Class Application
                     End If
                 End If
             End If
+            'XR 修改版固定使用 EXE 同目录下的独立游戏文件夹，并永久隐藏公共下载页。
+            XrConfigureLocalGameFolder()
             '初始化文件结构
             Try
                 DirectoryUtils.Create(Paths.Base & "PCL\Pictures\")
