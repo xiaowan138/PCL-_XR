@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "version_code": 406,
-  "download_url": "https://github.com/xiaowan138/PCL-_XR/releases/latest/download/PCL2_XR-Starhub-Transit.exe",
+  "download_url": "https://raw.githubusercontent.com/xiaowan138/PCL-_XR/main/XR-Release/PCL2_XR%E6%98%9F%E6%9E%A2%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A.exe",
   "hash": "sha256:0acc2be3939822b997e6777eb668e684b9303b9e2db1d489d70721719f7fa68b",
   "size": 8553472,
   "changelog": "首个 PCL2_XR 星枢轨道交通版本"
