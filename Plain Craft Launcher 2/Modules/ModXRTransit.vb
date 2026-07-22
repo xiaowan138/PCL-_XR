@@ -7,7 +7,10 @@ Public Module ModXRTransit
     Public Const XrFabricVersion As String = "0.18.4"
     Public Const XrManifestUrl As String = "https://xr875.scrbrbbs.com/api/v1/manifest.json"
     Public Const XrWebsiteUrl As String = "https://mc.scrbrbbs.com/"
-    Public Const XrLauncherVersionCode As Integer = 410
+    Public Const XrServerAddress As String = "mtr.scrbrbbs.com"
+    Public Const XrServerFallbackHost As String = "mc13.yldw.net"
+    Public Const XrServerFallbackPort As Integer = 11083
+    Public Const XrLauncherVersionCode As Integer = 411
 
     Private XrBusy As Boolean = False
     Private XrUpdateChecked As Boolean = False
@@ -128,6 +131,7 @@ Public Module ModXRTransit
                 Dim Engine As New SyncEngine(AddressOf XrReportProgress, AddressOf XrSelectResourcePacks)
                 Dim Result = Engine.Run(Config)
                 Store.Save(Config)
+                XrPrepareGamePreferences(Instance, Result.SelectedResourcePacks)
                 XrSetStatus($"同步完成：{Result.Version}", 100)
                 RunInUi(
                 Sub()
@@ -144,7 +148,10 @@ Public Module ModXRTransit
                     If LaunchAfterSync AndAlso DirectoryUtils.Exists(Instance.PathIndie & "mods\") Then
                         If MyMsgBox("无法连接 XR 更新源：" & ex.Message & vbCrLf & vbCrLf &
                                     "是否使用已经安装在本地的文件继续启动？",
-                                    "XR 同步失败", "使用本地文件启动", "取消", IsWarn:=True) = 1 Then McLaunchStart()
+                                    "XR 同步失败", "使用本地文件启动", "取消", IsWarn:=True) = 1 Then
+                            XrPrepareGamePreferences(Instance, New SettingsStore().Load().SelectedResourcePacks)
+                            McLaunchStart()
+                        End If
                     Else
                         MyMsgBox(ex.Message, "XR 同步失败", IsWarn:=True)
                     End If
@@ -172,6 +179,48 @@ Public Module ModXRTransit
             If Selected Is Nothing Then Throw New OperationCanceledException("已取消资源包选择")
             Return Selected
         End Function)
+    End Function
+
+    ''' <summary>自动启用 XR 资源包，并将官方服务器写入多人游戏列表。</summary>
+    Private Sub XrPrepareGamePreferences(Instance As McInstance, SelectedResourcePacks As IEnumerable(Of String))
+        Try
+            Dim OptionsFile = Instance.PathIndie & "options.txt"
+            Dim Enabled = XrReadOptionsList(OptionsFile, "resourcePacks")
+            Dim AcceptedIncompatible = XrReadOptionsList(OptionsFile, "incompatibleResourcePacks")
+            If Not Enabled.Any(Function(Item) String.Equals(Item.Value(Of String), "vanilla", StringComparison.OrdinalIgnoreCase)) Then
+                Enabled.Insert(0, "vanilla")
+            End If
+            For Each PackName In If(SelectedResourcePacks, Enumerable.Empty(Of String)())
+                If String.IsNullOrWhiteSpace(PackName) Then Continue For
+                Dim Entry = "file/" & PackName.Replace("\", "/")
+                If Not Enabled.Any(Function(Item) String.Equals(Item.Value(Of String), Entry, StringComparison.OrdinalIgnoreCase)) Then Enabled.Add(Entry)
+                If Not AcceptedIncompatible.Any(Function(Item) String.Equals(Item.Value(Of String), Entry, StringComparison.OrdinalIgnoreCase)) Then AcceptedIncompatible.Add(Entry)
+            Next
+            WriteIni(OptionsFile, "resourcePacks", Enabled.ToString(Newtonsoft.Json.Formatting.None))
+            WriteIni(OptionsFile, "incompatibleResourcePacks", AcceptedIncompatible.ToString(Newtonsoft.Json.Formatting.None))
+            IniClearCache(OptionsFile)
+            Logger.Info($"已自动启用 {Math.Max(0, Enabled.Count - 1)} 个 XR 资源包")
+        Catch ex As Exception
+            Logger.Warn(ex, "自动启用 XR 资源包失败")
+        End Try
+
+        Try
+            If XrMinecraftServerList.EnsureServer(Instance.PathIndie, "XR星枢轨道交通", XrServerAddress) Then
+                Logger.Info("已将 XR 官方服务器加入多人游戏列表")
+            End If
+        Catch ex As Exception
+            Logger.Warn(ex, "写入 XR 官方服务器列表失败")
+        End Try
+    End Sub
+
+    Private Function XrReadOptionsList(FilePath As String, Key As String) As JArray
+        Try
+            Dim Raw = ReadIni(FilePath, Key, "[]")
+            If String.IsNullOrWhiteSpace(Raw) Then Return New JArray
+            Return JArray.Parse(Raw)
+        Catch
+            Return New JArray
+        End Try
     End Function
 
     Private Function XrGetInstalledInstance() As McInstance

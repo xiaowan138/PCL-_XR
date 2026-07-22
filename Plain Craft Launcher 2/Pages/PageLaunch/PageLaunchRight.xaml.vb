@@ -1,16 +1,63 @@
 Imports System.Windows.Threading
+Imports PCLCS.XR
 
 Public Class PageLaunchRight
     Implements IRefreshable, IDispatcherUnhandledException
+
+    Private WithEvents XrServerTimer As New DispatcherTimer With {.Interval = TimeSpan.FromSeconds(30)}
+    Private XrServerRefreshRunning As Boolean = False
 
     Private Sub Init() Handles Me.Loaded
         PanBack.ScrollToHome()
         PanLog.Visibility = ModeDebug.ToVisibility
         XrCheckLauncherUpdate()
+        XrServerTimer.Start()
+        RefreshXrServerStatus()
         '快照版提示
         PanHint.Visibility =
             (BuildType <> BuildTypes.Release AndAlso VersionBranchMain = "Official" AndAlso
              CurrentRank < DonationRank.Rank23 AndAlso Not Settings.Get(Of Boolean)("HintSnapshot")).ToVisibility
+    End Sub
+
+    Private Sub PageLaunchRight_Unloaded(sender As Object, e As RoutedEventArgs) Handles Me.Unloaded
+        XrServerTimer.Stop()
+    End Sub
+
+    Private Sub XrServerTimer_Tick() Handles XrServerTimer.Tick
+        RefreshXrServerStatus()
+    End Sub
+
+    Private Sub BtnServerRefresh_Click() Handles BtnServerRefresh.Click
+        RefreshXrServerStatus(True)
+    End Sub
+
+    Private Sub RefreshXrServerStatus(Optional Force As Boolean = False)
+        If XrServerRefreshRunning Then Return
+        XrServerRefreshRunning = True
+        BtnServerRefresh.IsEnabled = False
+        If Force Then LabServerState.Text = "状态：正在检测"
+        RunInNewThread(
+        Sub()
+            Dim Status = XrServerStatusClient.Query(XrServerAddress, XrServerFallbackHost, XrServerFallbackPort)
+            RunInUi(
+            Sub()
+                XrServerRefreshRunning = False
+                If BtnServerRefresh IsNot Nothing Then BtnServerRefresh.IsEnabled = True
+                If Not Status.Online Then
+                    LabServerState.Text = "状态：离线或维护中"
+                    LabServerPlayers.Text = "在线玩家：-- / --"
+                    LabServerLatency.Text = "服务器延迟：-- ms"
+                    LabServerTps.Text = "服务器 TPS：未提供"
+                    PanXRServer.ToolTip = Status.Error
+                Else
+                    LabServerState.Text = "状态：在线"
+                    LabServerPlayers.Text = $"在线玩家：{Status.OnlinePlayers} / {Status.MaxPlayers}"
+                    LabServerLatency.Text = $"服务器延迟：{Status.LatencyMs} ms"
+                    LabServerTps.Text = If(Status.Tps.HasValue, $"服务器 TPS：{Status.Tps.Value:0.0}", "服务器 TPS：未提供")
+                    PanXRServer.ToolTip = If(String.IsNullOrWhiteSpace(Status.Version), Nothing, "服务端版本：" & Status.Version)
+                End If
+            End Sub)
+        End Sub, "XR Server Status", ThreadPriority.BelowNormal)
     End Sub
 
     Public Sub SetXRStatus(Text As String, Percent As Integer)

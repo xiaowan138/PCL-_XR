@@ -10,6 +10,26 @@
                           Text="快照版 PCL 包含尚未正式发布的测试功能，仅限赞助者自己使用。&#xa;请不要随意发给其他人，或是用来制作整合包哦！" />
             <StackPanel x:Name="PanCustom">
             </StackPanel>
+            <local:MyCard Margin="0,0,0,15" Title="XR 官方服务器" x:Name="PanXRServer">
+                <Grid Margin="20,40,20,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="26" />
+                        <RowDefinition Height="35" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="LabServerState" Text="状态：正在检测" VerticalAlignment="Center" Foreground="{DynamicResource ColorBrush2}" />
+                    <TextBlock x:Name="LabServerPlayers" Grid.Column="1" Text="在线玩家：-- / --" VerticalAlignment="Center" />
+                    <TextBlock x:Name="LabServerLatency" Grid.Row="1" Text="服务器延迟：-- ms" VerticalAlignment="Center" />
+                    <TextBlock x:Name="LabServerTps" Grid.Row="1" Grid.Column="1" Text="服务器 TPS：未提供" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="mtr.scrbrbbs.com" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource ColorBrush1}" />
+                    <local:MyButton x:Name="BtnServerRefresh" Grid.Row="2" Grid.Column="2" Text="刷新状态" Height="35" Padding="13,0" />
+                </Grid>
+            </local:MyCard>
             <local:MyCard Margin="0,0,0,15" Title="XR 星枢轨道交通" x:Name="PanXR">
                 <StackPanel Margin="20,40,20,18">
                     <TextBlock Text="Minecraft 1.20.1  ·  Fabric Loader 0.18.4" FontSize="14" Foreground="{DynamicResource ColorBrush1}" />

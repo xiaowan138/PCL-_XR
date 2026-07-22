@@ -66,7 +66,7 @@ Public Class Application
                     End If
                 End If
             End If
-            'XR 修改版固定使用 EXE 同目录下的独立游戏文件夹，并永久隐藏公共下载页。
+            'XR 修改版固定使用 EXE 同目录下的独立游戏文件夹，并限制公共下载页内容。
             XrConfigureLocalGameFolder()
             '初始化文件结构
             Try

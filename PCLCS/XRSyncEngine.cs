@@ -313,6 +313,7 @@ namespace PCLCS.XR
                     if (item.IsCurrent) continue;
                     string target = Path.Combine(game, item.Package.Category);
                     string backup = Path.Combine(transaction, item.Package.Category + "-backup");
+                    PreserveLocalFiles(item.Package.Category, target, item.StageDirectory, state);
                     if (Directory.Exists(target))
                     {
                         Directory.Move(target, backup);
@@ -364,13 +365,15 @@ namespace PCLCS.XR
                 if (desired.Count != expected.Count) return false;
                 foreach (LocalFileState file in expected) if (!desired.Contains(file.Name)) return false;
             }
-            string pattern = package.Category == "mods" ? "*.jar" : "*.zip";
             try
             {
-                string[] actual = Directory.GetFiles(target, pattern, SearchOption.TopDirectoryOnly);
-                if (actual.Length != expected.Count) return false;
                 Dictionary<string, long> sizes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
-                foreach (string file in actual) sizes[Path.GetFileName(file)] = new FileInfo(file).Length;
+                foreach (string file in Directory.GetFiles(target, "*", SearchOption.TopDirectoryOnly))
+                {
+                    string name = Path.GetFileName(file);
+                    string managedName = ManagedName(package.Category, name);
+                    if (managedName != null) sizes[managedName] = new FileInfo(file).Length;
+                }
                 foreach (LocalFileState file in expected)
                 {
                     long size;
@@ -379,6 +382,94 @@ namespace PCLCS.XR
                 return true;
             }
             catch { return false; }
+        }
+
+        private static void PreserveLocalFiles(string category, string currentDirectory,
+                                               string stagedDirectory, LocalState state)
+        {
+            if (!Directory.Exists(currentDirectory) || !Directory.Exists(stagedDirectory)) return;
+            List<LocalFileState> managed;
+            if (!state.Files.TryGetValue(category, out managed) || managed == null)
+                managed = new List<LocalFileState>();
+            HashSet<string> managedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (LocalFileState file in managed) managedNames.Add(file.Name);
+
+            HashSet<string> disabledKeys = category == "mods"
+                    ? CaptureDisabledModKeys(currentDirectory) : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string localFile in Directory.GetFiles(currentDirectory, "*", SearchOption.TopDirectoryOnly))
+            {
+                string fileName = Path.GetFileName(localFile);
+                string normalized = ManagedName(category, fileName);
+                if (normalized == null || managedNames.Contains(normalized)) continue;
+                string destination = Path.Combine(stagedDirectory, fileName);
+                if (!File.Exists(destination)) File.Copy(localFile, destination, false);
+            }
+
+            if (category != "mods" || disabledKeys.Count == 0) return;
+            foreach (string stagedFile in Directory.GetFiles(stagedDirectory, "*.jar", SearchOption.TopDirectoryOnly))
+            {
+                bool disabled = disabledKeys.Contains("file:" + Path.GetFileName(stagedFile));
+                if (!disabled)
+                    foreach (string modId in ReadFabricModIds(stagedFile))
+                        if (disabledKeys.Contains("id:" + modId)) { disabled = true; break; }
+                if (disabled) File.Move(stagedFile, stagedFile + ".disabled");
+            }
+        }
+
+        private static HashSet<string> CaptureDisabledModKeys(string directory)
+        {
+            HashSet<string> keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string file in Directory.GetFiles(directory, "*", SearchOption.TopDirectoryOnly))
+            {
+                string name = Path.GetFileName(file);
+                if (!name.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase)
+                        && !name.EndsWith(".old", StringComparison.OrdinalIgnoreCase)) continue;
+                string enabledName = name.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase)
+                        ? name.Substring(0, name.Length - ".disabled".Length)
+                        : name.Substring(0, name.Length - ".old".Length);
+                if (!enabledName.EndsWith(".jar", StringComparison.OrdinalIgnoreCase)) continue;
+                keys.Add("file:" + enabledName);
+                foreach (string modId in ReadFabricModIds(file)) keys.Add("id:" + modId);
+            }
+            return keys;
+        }
+
+        private static IEnumerable<string> ReadFabricModIds(string jarFile)
+        {
+            List<string> result = new List<string>();
+            try
+            {
+                using (ZipArchive archive = ZipFile.OpenRead(jarFile))
+                {
+                    ZipArchiveEntry metadata = archive.GetEntry("fabric.mod.json");
+                    if (metadata == null) return result;
+                    using (StreamReader reader = new StreamReader(metadata.Open(), Encoding.UTF8, true, 4096, false))
+                    {
+                        object root = new JavaScriptSerializer().DeserializeObject(reader.ReadToEnd());
+                        Dictionary<string, object> map = root as Dictionary<string, object>;
+                        object id;
+                        if (map != null && map.TryGetValue("id", out id) && id != null
+                                && !String.IsNullOrWhiteSpace(Convert.ToString(id)))
+                            result.Add(Convert.ToString(id).Trim());
+                    }
+                }
+            }
+            catch { }
+            return result;
+        }
+
+        private static string ManagedName(string category, string fileName)
+        {
+            if (category == "mods")
+            {
+                string name = fileName;
+                if (name.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase))
+                    name = name.Substring(0, name.Length - ".disabled".Length);
+                else if (name.EndsWith(".old", StringComparison.OrdinalIgnoreCase))
+                    name = name.Substring(0, name.Length - ".old".Length);
+                return name.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) ? name : null;
+            }
+            return fileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? fileName : null;
         }
 
         private static HttpWebRequest CreateRequest(string url)

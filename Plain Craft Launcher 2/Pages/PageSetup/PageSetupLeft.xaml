@@ -36,5 +36,7 @@
                 </x:Array>
             </local:MyListItem.Buttons>
         </local:MyListItem>
+        <local:MyListItem x:Name="ItemOptimize" IsScaleAnimationEnabled="False" Tag="4" MinPaddingRight="35" Height="36" VerticalAlignment="Top" Title="系统优化" Type="RadioBox"
+            LogoScale="0.9" Logo="M512 64a448 448 0 1 0 448 448A448 448 0 0 0 512 64z m0 128a64 64 0 1 1-64 64 64 64 0 0 1 64-64z m224 384H576v160a64 64 0 0 1-128 0V576H288a64 64 0 0 1 0-128h160V352a64 64 0 0 1 128 0v96h160a64 64 0 0 1 0 128z" />
     </StackPanel>
 </local:MyPageLeft>
