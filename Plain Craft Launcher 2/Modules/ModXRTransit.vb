@@ -10,7 +10,7 @@ Public Module ModXRTransit
     Public Const XrServerAddress As String = "mtr.scrbrbbs.com"
     Public Const XrServerFallbackHost As String = "mc13.yldw.net"
     Public Const XrServerFallbackPort As Integer = 11083
-    Public Const XrLauncherVersionCode As Integer = 411
+    Public Const XrLauncherVersionCode As Integer = 412
 
     Private XrBusy As Boolean = False
     Private XrUpdateChecked As Boolean = False
@@ -182,46 +182,36 @@ Public Module ModXRTransit
     End Function
 
     ''' <summary>自动启用 XR 资源包，并将官方服务器写入多人游戏列表。</summary>
+    Public Sub XrPrepareLaunchPreferences(Instance As McInstance)
+        If Instance Is Nothing OrElse Not String.Equals(Instance.Name, XrInstanceName, StringComparison.OrdinalIgnoreCase) Then Return
+        Dim Config = New SettingsStore().Load()
+        Dim Selected As IEnumerable(Of String) = If(Config.ResourcePackSelectionConfigured, Config.SelectedResourcePacks, Nothing)
+        XrPrepareGamePreferences(Instance, Selected)
+    End Sub
+
     Private Sub XrPrepareGamePreferences(Instance As McInstance, SelectedResourcePacks As IEnumerable(Of String))
         Try
             Dim OptionsFile = Instance.PathIndie & "options.txt"
-            Dim Enabled = XrReadOptionsList(OptionsFile, "resourcePacks")
-            Dim AcceptedIncompatible = XrReadOptionsList(OptionsFile, "incompatibleResourcePacks")
-            If Not Enabled.Any(Function(Item) String.Equals(Item.Value(Of String), "vanilla", StringComparison.OrdinalIgnoreCase)) Then
-                Enabled.Insert(0, "vanilla")
-            End If
-            For Each PackName In If(SelectedResourcePacks, Enumerable.Empty(Of String)())
-                If String.IsNullOrWhiteSpace(PackName) Then Continue For
-                Dim Entry = "file/" & PackName.Replace("\", "/")
-                If Not Enabled.Any(Function(Item) String.Equals(Item.Value(Of String), Entry, StringComparison.OrdinalIgnoreCase)) Then Enabled.Add(Entry)
-                If Not AcceptedIncompatible.Any(Function(Item) String.Equals(Item.Value(Of String), Entry, StringComparison.OrdinalIgnoreCase)) Then AcceptedIncompatible.Add(Entry)
-            Next
-            WriteIni(OptionsFile, "resourcePacks", Enabled.ToString(Newtonsoft.Json.Formatting.None))
-            WriteIni(OptionsFile, "incompatibleResourcePacks", AcceptedIncompatible.ToString(Newtonsoft.Json.Formatting.None))
+            Dim Enabled = XrGameOptions.EnableResourcePacks(Instance.PathIndie, SelectedResourcePacks)
             IniClearCache(OptionsFile)
-            Logger.Info($"已自动启用 {Math.Max(0, Enabled.Count - 1)} 个 XR 资源包")
+            Dim YosbrOptions = Instance.PathIndie & "config\yosbr\options.txt"
+            If FileUtils.Exists(YosbrOptions) Then
+                XrGameOptions.EnableResourcePacks(Instance.PathIndie, SelectedResourcePacks, YosbrOptions)
+                IniClearCache(YosbrOptions)
+                Logger.Info("已同步写入 YOSBR 资源包默认配置：" & YosbrOptions)
+            End If
+            Logger.Info($"已在 {OptionsFile} 自动启用 {Enabled.Count} 个资源包：{String.Join("、", Enabled)}")
         Catch ex As Exception
             Logger.Warn(ex, "自动启用 XR 资源包失败")
         End Try
 
         Try
-            If XrMinecraftServerList.EnsureServer(Instance.PathIndie, "XR星枢轨道交通", XrServerAddress) Then
-                Logger.Info("已将 XR 官方服务器加入多人游戏列表")
-            End If
+            Dim Changed = XrMinecraftServerList.EnsureServer(Instance.PathIndie, "XR星枢轨道交通", XrServerAddress)
+            Logger.Info($"已确认 XR 官方服务器列表：{Instance.PathIndie}servers.dat（{If(Changed, "已写入", "原本已存在")}）")
         Catch ex As Exception
             Logger.Warn(ex, "写入 XR 官方服务器列表失败")
         End Try
     End Sub
-
-    Private Function XrReadOptionsList(FilePath As String, Key As String) As JArray
-        Try
-            Dim Raw = ReadIni(FilePath, Key, "[]")
-            If String.IsNullOrWhiteSpace(Raw) Then Return New JArray
-            Return JArray.Parse(Raw)
-        Catch
-            Return New JArray
-        End Try
-    End Function
 
     Private Function XrGetInstalledInstance() As McInstance
         If String.IsNullOrWhiteSpace(McFolderSelected) Then Return Nothing

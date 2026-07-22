@@ -1985,6 +1985,9 @@ IgnoreCustomSkin:
             Logger.Error(ex, "离线皮肤资源包设置失败", LogBehavior.Toast)
         End Try
 
+        'PCL 的 options.txt 处理全部结束后再应用 XR 配置，避免资源包列表被后续步骤覆盖。
+        XrPrepareLaunchPreferences(McInstanceSelected)
+
     End Sub
     Private Sub McLaunchCustom(Loader As LoaderTask(Of Integer, Integer))
 

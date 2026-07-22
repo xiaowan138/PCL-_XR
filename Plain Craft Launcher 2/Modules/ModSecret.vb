@@ -69,6 +69,20 @@ Friend Module ModSecret
             If ThemeNow = NewTheme AndAlso NewTheme >= 0 Then Return
             If NewTheme >= 0 Then ThemeNow = NewTheme
 
+            '开源版移除了原版主题参数映射，XR 版恢复五个基础主题。
+            Select Case ThemeNow
+                Case 1 '甜柠青
+                    ColorHue = 175 : ColorSat = 72 : ColorLightAdjust = -1 : ColorHueTopbarDelta = 4
+                Case 2 '小草绿
+                    ColorHue = 105 : ColorSat = 62 : ColorLightAdjust = -2 : ColorHueTopbarDelta = 5
+                Case 3 '菠萝黄
+                    ColorHue = 43 : ColorSat = 88 : ColorLightAdjust = -4 : ColorHueTopbarDelta = 6
+                Case 4 '橡木棕
+                    ColorHue = 25 : ColorSat = 48 : ColorLightAdjust = -7 : ColorHueTopbarDelta = 4
+                Case Else '龙猫蓝
+                    ColorHue = 210 : ColorSat = 85 : ColorLightAdjust = 0 : ColorHueTopbarDelta = 0
+            End Select
+
             Color1 = New MyColor().FromHSL2(ColorHue, ColorSat * 0.2, 25 + ColorLightAdjust * 0.3)
             Color2 = New MyColor().FromHSL2(ColorHue, ColorSat, 45 + ColorLightAdjust)
             Color3 = New MyColor().FromHSL2(ColorHue, ColorSat, 55 + ColorLightAdjust)

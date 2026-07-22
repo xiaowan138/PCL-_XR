@@ -237,10 +237,20 @@ namespace PCLCS.XR
             {
                 byte[] stored = File.ReadAllBytes(file);
                 compressed = stored.Length >= 2 && stored[0] == 0x1f && stored[1] == 0x8b;
-                raw = compressed ? Decompress(stored) : stored;
-                NbtServersList list = NbtServersList.Find(raw);
-                if (list.ContainsAddress) return false;
-                raw = list.Append(CreateServerCompound(name, address));
+                try
+                {
+                    raw = compressed ? Decompress(stored) : stored;
+                    NbtServersList list = NbtServersList.Find(raw, address);
+                    if (list.ContainsAddress) return false;
+                    raw = list.Append(CreateServerCompound(name, address));
+                }
+                catch (Exception)
+                {
+                    string invalidBackup = file + ".xr-invalid-" + DateTime.Now.ToString("yyyyMMddHHmmss");
+                    File.Copy(file, invalidBackup, false);
+                    compressed = true;
+                    raw = CreateServersDocument(name, address);
+                }
             }
             else
             {
@@ -357,7 +367,7 @@ namespace PCLCS.XR
                 count = itemCount; ContainsAddress = containsAddress;
             }
 
-            internal static NbtServersList Find(byte[] data)
+            internal static NbtServersList Find(byte[] data, string targetAddress)
             {
                 NbtCursor cursor = new NbtCursor(data);
                 if (cursor.ReadByte() != 10) throw new InvalidDataException("servers.dat 根标签无效");
@@ -377,8 +387,8 @@ namespace PCLCS.XR
                         for (int index = 0; index < count; index++)
                         {
                             string ip = cursor.ReadCompoundIp();
-                            if (String.Equals(ip, "mtr.scrbrbbs.com", StringComparison.OrdinalIgnoreCase)
-                                    || ip.StartsWith("mtr.scrbrbbs.com:", StringComparison.OrdinalIgnoreCase)) found = true;
+                            if (String.Equals(ip, targetAddress, StringComparison.OrdinalIgnoreCase)
+                                    || ip.StartsWith(targetAddress + ":", StringComparison.OrdinalIgnoreCase)) found = true;
                         }
                         return new NbtServersList(data, countOffset, cursor.Position, count, found);
                     }
@@ -489,6 +499,95 @@ namespace PCLCS.XR
             {
                 if (count < 0 || Position > data.Length - count) throw new EndOfStreamException("NBT 数据不完整");
             }
+        }
+    }
+
+    public static class XrGameOptions
+    {
+        public static IReadOnlyList<string> EnableResourcePacks(string gameDirectory, IEnumerable<string> selectedPacks,
+                                                                 string optionsFile = null)
+        {
+            Directory.CreateDirectory(gameDirectory);
+            string packDirectory = Path.Combine(gameDirectory, "resourcepacks");
+            Directory.CreateDirectory(packDirectory);
+            List<string> installed = new List<string>();
+            foreach (string file in Directory.GetFiles(packDirectory, "*.zip", SearchOption.TopDirectoryOnly))
+                installed.Add(Path.GetFileName(file));
+            installed.Sort(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> selected = new HashSet<string>(selectedPacks ?? installed, StringComparer.OrdinalIgnoreCase);
+
+            if (String.IsNullOrWhiteSpace(optionsFile)) optionsFile = Path.Combine(gameDirectory, "options.txt");
+            string optionsDirectory = Path.GetDirectoryName(optionsFile);
+            if (!String.IsNullOrEmpty(optionsDirectory)) Directory.CreateDirectory(optionsDirectory);
+            List<string> lines = File.Exists(optionsFile)
+                    ? new List<string>(File.ReadAllLines(optionsFile, Encoding.UTF8))
+                    : new List<string>();
+            List<string> enabled = ReadJsonList(lines, "resourcePacks");
+            List<string> incompatible = ReadJsonList(lines, "incompatibleResourcePacks");
+            RemoveMissingFilePacks(enabled, packDirectory);
+            RemoveMissingFilePacks(incompatible, packDirectory);
+            AddUnique(enabled, "vanilla");
+            foreach (string pack in installed)
+            {
+                if (!selected.Contains(pack)) continue;
+                string entry = "file/" + pack.Replace('\\', '/');
+                AddUnique(enabled, entry);
+                AddUnique(incompatible, entry);
+            }
+            SetOption(lines, "resourcePacks", JArray.FromObject(enabled).ToString(Newtonsoft.Json.Formatting.None));
+            SetOption(lines, "incompatibleResourcePacks", JArray.FromObject(incompatible).ToString(Newtonsoft.Json.Formatting.None));
+            WriteAtomic(optionsFile, String.Join(Environment.NewLine, lines) + Environment.NewLine);
+            return installed.Where(selected.Contains).ToList();
+        }
+
+        private static List<string> ReadJsonList(List<string> lines, string key)
+        {
+            string prefix = key + ":";
+            foreach (string line in lines)
+            {
+                if (!line.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                try { return JArray.Parse(line.Substring(prefix.Length)).Values<string>().OfType<string>().ToList(); }
+                catch { return new List<string>(); }
+            }
+            return new List<string>();
+        }
+
+        private static void RemoveMissingFilePacks(List<string> values, string packDirectory)
+        {
+            values.RemoveAll(value => value.StartsWith("file/", StringComparison.OrdinalIgnoreCase)
+                    && !File.Exists(Path.Combine(packDirectory, value.Substring(5).Replace('/', Path.DirectorySeparatorChar))));
+        }
+
+        private static void AddUnique(List<string> values, string value)
+        {
+            if (!values.Any(item => String.Equals(item, value, StringComparison.OrdinalIgnoreCase))) values.Add(value);
+        }
+
+        private static void SetOption(List<string> lines, string key, string value)
+        {
+            string prefix = key + ":";
+            for (int index = lines.Count - 1; index >= 0; index--)
+            {
+                if (!lines[index].StartsWith(prefix, StringComparison.Ordinal)) continue;
+                lines[index] = prefix + value;
+                for (int duplicate = index - 1; duplicate >= 0; duplicate--)
+                    if (lines[duplicate].StartsWith(prefix, StringComparison.Ordinal)) lines.RemoveAt(duplicate);
+                return;
+            }
+            lines.Add(prefix + value);
+        }
+
+        private static void WriteAtomic(string file, string content)
+        {
+            string temporary = file + ".xr-tmp";
+            File.WriteAllText(temporary, content, new UTF8Encoding(false));
+            if (File.Exists(file))
+            {
+                string backup = file + ".xr-backup";
+                try { File.Replace(temporary, file, backup, true); }
+                finally { try { if (File.Exists(backup)) File.Delete(backup); } catch { } }
+            }
+            else File.Move(temporary, file);
         }
     }
 }

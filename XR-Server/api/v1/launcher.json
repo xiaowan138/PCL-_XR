@@ -1,8 +1,8 @@
 {
-  "version": "1.1.0",
-  "version_code": 411,
+  "version": "1.1.1",
+  "version_code": 412,
   "download_url": "https://raw.githubusercontent.com/xiaowan138/PCL-_XR/main/XR-Release/PCL2_XR%E6%98%9F%E6%9E%A2%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A.exe",
-  "hash": "sha256:dad4ddd61f900a3d6d00fb40ba4adcb1005c12135e56fb608380622793587344",
-  "size": 8590336,
-  "changelog": "修复禁用 Mod 被同步重新启用；精简个性化并开放主题颜色；新增系统优化、服务器状态、资源包自动启用和官方服务器列表"
+  "hash": "sha256:c63ca10ae9482613b8ca37b8d071279dcd98b17557765794e961f29879ea8c9d",
+  "size": 8592896,
+  "changelog": "修复基础主题颜色无法切换；彻底隐藏功能隐藏板块；每次启动前自动启用已选资源包并写入官方服务器列表；损坏的服务器列表会自动备份重建"
 }
