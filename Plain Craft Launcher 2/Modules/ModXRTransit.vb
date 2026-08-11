@@ -5,12 +5,12 @@ Public Module ModXRTransit
     Public Const XrInstanceName As String = "XR星枢轨道交通-1.20.1-Fabric-0.18.4"
     Public Const XrMinecraftVersion As String = "1.20.1"
     Public Const XrFabricVersion As String = "0.18.4"
-    Public Const XrManifestUrl As String = "https://xr875.scrbrbbs.com/api/v1/manifest.json"
-    Public Const XrWebsiteUrl As String = "https://mc.scrbrbbs.com/"
+    Public Const XrManifestUrl As String = "https://xt586.scrbrbbs.com/api/v1/manifest.json"
+    Public Const XrWebsiteUrl As String = "https://xt586.scrbrbbs.com/"
     Public Const XrServerAddress As String = "mtr.scrbrbbs.com"
     Public Const XrServerFallbackHost As String = "mc13.yldw.net"
     Public Const XrServerFallbackPort As Integer = 11083
-    Public Const XrLauncherVersionCode As Integer = 412
+    Public Const XrLauncherVersionCode As Integer = 413
 
     Private XrBusy As Boolean = False
     Private XrUpdateChecked As Boolean = False
@@ -48,7 +48,7 @@ Public Module ModXRTransit
         RunInNewThread(
         Sub()
             Try
-                Dim Json = JObject.Parse(NetRequestByLoader({"https://xr875.scrbrbbs.com/api/v1/launcher.json"}, 20000, True))
+                Dim Json = JObject.Parse(NetRequestByLoader({"https://xt586.scrbrbbs.com/api/v1/launcher.json"}, 20000, True))
                 Dim RemoteCode = Json.Value(Of Integer)("version_code")
                 If RemoteCode <= XrLauncherVersionCode Then Return
                 Dim RemoteVersion = If(Json.Value(Of String)("version"), RemoteCode.ToString())
@@ -58,10 +58,10 @@ Public Module ModXRTransit
                 Dim Size = Json.Value(Of Long?)("size").GetValueOrDefault(-1)
                 If String.IsNullOrWhiteSpace(DownloadUrl) Then Throw New InvalidDataException("启动器更新清单缺少 download_url")
                 Dim Confirm = RunInUiWait(Function() MyMsgBox(
-                    $"发现 PCL2_XR星枢轨道交通新版本 {RemoteVersion}。" & vbCrLf & vbCrLf &
+                    $"发现 PCL2_XT星湾交通新版本 {RemoteVersion}。" & vbCrLf & vbCrLf &
                     If(String.IsNullOrWhiteSpace(Json.Value(Of String)("changelog")), "", "更新内容：" & Json.Value(Of String)("changelog") & vbCrLf & vbCrLf) &
                     "是否立即下载并自动更新？",
-                    "XR 启动器更新", "立即更新", "以后再说"))
+                    "XT 启动器更新", "立即更新", "以后再说"))
                 If Confirm <> 1 Then Return
                 Dim NewExe = PathTemp & "XRLauncherUpdate.exe"
                 XrSetStatus("正在下载启动器更新……", 0)
@@ -84,7 +84,7 @@ Public Module ModXRTransit
 
     Public Sub XrPrepareAndLaunch()
         If XrBusy Then
-            Hint("XR 文件正在同步，请稍候……", HintType.Blue)
+            Hint("XT 文件正在同步，请稍候……", HintType.Blue)
             Return
         End If
         Dim Instance = XrGetInstalledInstance()
@@ -97,15 +97,15 @@ Public Module ModXRTransit
 
         Dim Choice = MyMsgBox(
             "启动前请选择本次资源包处理方式。模组会始终自动校验并增量同步。" & vbCrLf &
-            "你也可以随时在启动页右侧的【XR 星枢轨道交通】卡片中重新选择。",
-            "XR 资源包", "选择资源包并同步", "按上次选择继续", "取消")
+            "你也可以随时在启动页右侧的【XT 星湾交通】卡片中重新选择。",
+            "XT 资源包", "选择资源包并同步", "按上次选择继续", "取消")
         If Choice = 3 OrElse Choice = 0 Then Return
         XrRunSync(Instance, Choice = 1, True)
     End Sub
 
     Public Sub XrSyncOnly(ForcePackSelection As Boolean)
         If XrBusy Then
-            Hint("XR 文件正在同步，请稍候……", HintType.Blue)
+            Hint("XT 文件正在同步，请稍候……", HintType.Blue)
             Return
         End If
         Dim Instance = XrGetInstalledInstance()
@@ -118,7 +118,7 @@ Public Module ModXRTransit
 
     Private Sub XrRunSync(Instance As McInstance, ForcePackSelection As Boolean, LaunchAfterSync As Boolean)
         XrBusy = True
-        XrSetStatus("正在连接 XR 更新源……", 0)
+        XrSetStatus("正在连接 XT 更新源……", 0)
         RunInNewThread(
         Sub()
             Try
@@ -136,7 +136,7 @@ Public Module ModXRTransit
                 RunInUi(
                 Sub()
                     XrBusy = False
-                    Hint("XR 模组与资源包已同步完成！", HintType.Green)
+                    Hint("XT 模组与资源包已同步完成！", HintType.Green)
                     If LaunchAfterSync Then McLaunchStart()
                 End Sub)
             Catch ex As Exception
@@ -146,14 +146,14 @@ Public Module ModXRTransit
                     XrBusy = False
                     XrSetStatus("同步失败：" & ex.Message, 0)
                     If LaunchAfterSync AndAlso DirectoryUtils.Exists(Instance.PathIndie & "mods\") Then
-                        If MyMsgBox("无法连接 XR 更新源：" & ex.Message & vbCrLf & vbCrLf &
+                        If MyMsgBox("无法连接 XT 更新源：" & ex.Message & vbCrLf & vbCrLf &
                                     "是否使用已经安装在本地的文件继续启动？",
-                                    "XR 同步失败", "使用本地文件启动", "取消", IsWarn:=True) = 1 Then
+                                    "XT 同步失败", "使用本地文件启动", "取消", IsWarn:=True) = 1 Then
                             XrPrepareGamePreferences(Instance, New SettingsStore().Load().SelectedResourcePacks)
                             McLaunchStart()
                         End If
                     Else
-                        MyMsgBox(ex.Message, "XR 同步失败", IsWarn:=True)
+                        MyMsgBox(ex.Message, "XT 同步失败", IsWarn:=True)
                     End If
                 End Sub)
             End Try
@@ -206,7 +206,7 @@ Public Module ModXRTransit
         End Try
 
         Try
-            Dim Changed = XrMinecraftServerList.EnsureServer(Instance.PathIndie, "XR星枢轨道交通", XrServerAddress)
+            Dim Changed = XrMinecraftServerList.EnsureServer(Instance.PathIndie, "XT星湾交通", XrServerAddress)
             Logger.Info($"已确认 XR 官方服务器列表：{Instance.PathIndie}servers.dat（{If(Changed, "已写入", "原本已存在")}）")
         Catch ex As Exception
             Logger.Warn(ex, "写入 XR 官方服务器列表失败")

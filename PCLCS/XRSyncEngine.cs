@@ -27,7 +27,7 @@ namespace PCLCS.XR
         public SyncEngine(Action<SyncProgress> reportProgress)
             : this(reportProgress, null, Path.Combine(Environment.GetFolderPath(
                     Environment.SpecialFolder.LocalApplicationData),
-                    "XR-Starhub-Transit-Updater", "cache"))
+                    "XT-Bay-Transit-Updater", "cache"))
         {
         }
 
@@ -40,7 +40,7 @@ namespace PCLCS.XR
                             ResourcePackSelector resourcePackSelector)
             : this(reportProgress, resourcePackSelector, Path.Combine(Environment.GetFolderPath(
                     Environment.SpecialFolder.LocalApplicationData),
-                    "XR-Starhub-Transit-Updater", "cache"))
+                    "XT-Bay-Transit-Updater", "cache"))
         {
         }
 
@@ -477,7 +477,7 @@ namespace PCLCS.XR
             HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
             request.AllowAutoRedirect = true;
             request.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
-            request.UserAgent = "XR-Starhub-Transit-Updater/1.0";
+            request.UserAgent = "XT-Bay-Transit-Updater/1.0";
             request.Accept = "application/json, application/zip, */*";
             request.KeepAlive = true;
             return request;

@@ -10,7 +10,7 @@
                           Text="快照版 PCL 包含尚未正式发布的测试功能，仅限赞助者自己使用。&#xa;请不要随意发给其他人，或是用来制作整合包哦！" />
             <StackPanel x:Name="PanCustom">
             </StackPanel>
-            <local:MyCard Margin="0,0,0,15" Title="XR 官方服务器" x:Name="PanXRServer">
+            <local:MyCard Margin="0,0,0,15" Title="XT 官方服务器" x:Name="PanXRServer">
                 <Grid Margin="20,40,20,18">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1*" />
@@ -30,7 +30,7 @@
                     <local:MyButton x:Name="BtnServerRefresh" Grid.Row="2" Grid.Column="2" Text="刷新状态" Height="35" Padding="13,0" />
                 </Grid>
             </local:MyCard>
-            <local:MyCard Margin="0,0,0,15" Title="XR 星枢轨道交通" x:Name="PanXR">
+            <local:MyCard Margin="0,0,0,15" Title="XT 星湾交通" x:Name="PanXR">
                 <StackPanel Margin="20,40,20,18">
                     <TextBlock Text="Minecraft 1.20.1  ·  Fabric Loader 0.18.4" FontSize="14" Foreground="{DynamicResource ColorBrush1}" />
                     <TextBlock x:Name="LabXRStatus" Margin="0,8,0,8" Text="等待检查模组与资源包更新" TextWrapping="Wrap" Foreground="{DynamicResource ColorBrush2}" />
@@ -38,7 +38,7 @@
                     <WrapPanel>
                         <local:MyButton x:Name="BtnXRSync" Text="检查并同步" Height="35" Padding="13,0" Margin="0,0,10,0" ColorType="Highlight" />
                         <local:MyButton x:Name="BtnXRPacks" Text="选择资源包" Height="35" Padding="13,0" Margin="0,0,10,0" />
-                        <local:MyButton Text="XR 官方网站" Height="35" Padding="13,0" local:CustomEventService.EventType="打开网页" local:CustomEventService.EventData="https://mc.scrbrbbs.com/" />
+                        <local:MyButton Text="XT 官方网站" Height="35" Padding="13,0" local:CustomEventService.EventType="打开网页" local:CustomEventService.EventData="https://mc.scrbrbbs.com/" />
                     </WrapPanel>
                 </StackPanel>
             </local:MyCard>

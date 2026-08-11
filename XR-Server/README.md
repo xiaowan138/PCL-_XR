@@ -1,16 +1,20 @@
-# XR875 启动器更新接口
+# XT586 启动器更新接口
 
-把 `api/v1/launcher.json` 上传到 `xr875.scrbrbbs.com` 网站根目录对应位置，使下面地址能直接返回 JSON：
+将 `api/v1/launcher.json` 上传到新站 `xt586.scrbrbbs.com` 的网站根目录对应位置，使下列地址直接返回 JSON：
 
-`https://xr875.scrbrbbs.com/api/v1/launcher.json`
+`https://xt586.scrbrbbs.com/api/v1/launcher.json`
 
-当前启动器 EXE 放在 GitHub 仓库的 `XR-Release/`，因此 XR875 服务器只保存这个几百字节的 JSON，不保存 EXE、模组包或资源包。正式发布后也可改为 GitHub Release 地址。
+启动器 EXE 放在 GitHub 仓库的 `XR-Release/`。因此 XT586 服务器只保存很小的 JSON，不保存 EXE、模组整包或资源包整包。
 
-发布新版时：
+## 发布新版本
 
-1. 在 GitHub 创建 `v*` 标签，工作流会生成并上传 `PCL2_XR-Starhub-Transit.exe`；也可以直接替换仓库 `XR-Release/` 中的 EXE。
-2. 将 `version_code` 增大（必须大于启动器当前代码 412）。
-3. 更新 `version`、`hash`、`size` 和 `changelog`，再上传 JSON。
-4. `download_url` 可以继续使用 GitHub Release，也可换成其他直链。
+1. 构建后将 EXE 置于 `XR-Release/PCL2_XT星湾交通.exe`；也可创建 `v*` 标签，GitHub Actions 会打包同名文件。
+2. 计算 EXE 的 SHA-256 与字节大小。
+3. 将 `version_code` 增大到高于启动器内置代码（当前为 `413`），然后更新 `version`、`download_url`、`hash`、`size` 与 `changelog`。
+4. 把 JSON 同时上传至新站 `xt586.scrbrbbs.com/api/v1/launcher.json`。
 
-模组和资源包仍由 `https://xr875.scrbrbbs.com/api/v1/manifest.json` 管理，两套接口互不影响。
+## 从 XR875 迁移
+
+旧版启动器仍会访问 `https://xr875.scrbrbbs.com/api/v1/launcher.json`。在旧域名保留该 JSON，并让它指向同一份 `PCL2_XT-Bay-Transit.exe`，直到绝大多数玩家完成一次更新。这样旧启动器会自动迁移到新的 XT586 更新域名。
+
+模组与资源包清单由 `https://xt586.scrbrbbs.com/api/v1/manifest.json` 管理。新启动器只访问这个新地址。

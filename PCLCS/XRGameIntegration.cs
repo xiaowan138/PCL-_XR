@@ -108,7 +108,7 @@ namespace PCLCS.XR
                     request.Timeout = 2500;
                     request.ReadWriteTimeout = 2500;
                     request.Accept = "application/dns-json";
-                    request.UserAgent = "PCL2-XR/1.0";
+                    request.UserAgent = "PCL2-XT-Bay-Transit/1.0";
                     using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
                     using (StreamReader reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
                     {

@@ -1,4 +1,4 @@
-name: Build PCL2 XR Launcher
+name: Build PCL2 XT Bay Transit Launcher
 
 on:
   workflow_dispatch:
@@ -25,14 +25,14 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force XR-Release | Out-Null
-          Copy-Item "Plain Craft Launcher 2/bin/Plain Craft Launcher 2.exe" "XR-Release/PCL2_XR-Starhub-Transit.exe" -Force
+          Copy-Item "Plain Craft Launcher 2/bin/Plain Craft Launcher 2.exe" "XR-Release/PCL2_XT星湾交通.exe" -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: PCL2_XR-Starhub-Transit
-          path: XR-Release/PCL2_XR-Starhub-Transit.exe
+          name: PCL2_XT星湾交通
+          path: XR-Release/PCL2_XT星湾交通.exe
 
       - name: Publish tagged release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: XR-Release/PCL2_XR-Starhub-Transit.exe
+          files: XR-Release/PCL2_XT星湾交通.exe

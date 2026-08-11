@@ -23,7 +23,7 @@ namespace PCLCS.XR
             IncludeResourcePacks = true;
             ResourcePackSelectionConfigured = false;
             SelectedResourcePacks = new List<string>();
-            SourceUrl = "https://xr875.scrbrbbs.com/api/v1/manifest.json";
+            SourceUrl = "https://xt586.scrbrbbs.com/api/v1/manifest.json";
         }
     }
 
@@ -53,7 +53,7 @@ namespace PCLCS.XR
                 if (value.PclExecutable == null) value.PclExecutable = "";
                 if (value.SelectedResourcePacks == null) value.SelectedResourcePacks = new List<string>();
                 if (String.IsNullOrWhiteSpace(value.SourceUrl))
-                    value.SourceUrl = "https://xr875.scrbrbbs.com/api/v1/manifest.json";
+                    value.SourceUrl = "https://xt586.scrbrbbs.com/api/v1/manifest.json";
                 return value;
             }
             catch

@@ -1,8 +1,8 @@
 {
-  "version": "1.1.1",
-  "version_code": 412,
-  "download_url": "https://raw.githubusercontent.com/xiaowan138/PCL-_XR/main/XR-Release/PCL2_XR%E6%98%9F%E6%9E%A2%E8%BD%A8%E9%81%93%E4%BA%A4%E9%80%9A.exe",
-  "hash": "sha256:c63ca10ae9482613b8ca37b8d071279dcd98b17557765794e961f29879ea8c9d",
+  "version": "1.2.0",
+  "version_code": 413,
+  "download_url": "https://raw.githubusercontent.com/xiaowan138/PCL-_XR/main/XR-Release/PCL2_XT%E6%98%9F%E6%B9%BE%E4%BA%A4%E9%80%9A.exe",
+  "hash": "sha256:c0a7343cfb6cb7f1bbd0210764dbd761f64ffb21d6da89c8d792dc2fce475833",
   "size": 8592896,
-  "changelog": "修复基础主题颜色无法切换；彻底隐藏功能隐藏板块；每次启动前自动启用已选资源包并写入官方服务器列表；损坏的服务器列表会自动备份重建"
+  "changelog": "品牌升级为 PCL2_XT星湾交通；启动器、模组和资源包更新源迁移至 xt586.scrbrbbs.com；保留 XR875 旧站迁移入口，已安装用户可自动升级。"
 }
